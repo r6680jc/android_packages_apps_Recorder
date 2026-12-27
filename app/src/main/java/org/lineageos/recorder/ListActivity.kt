@@ -297,20 +297,20 @@ class ListActivity : AppCompatActivity() {
         super.onCreateOptionsMenu(menu)
         val inflater = menuInflater
         inflater.inflate(R.menu.menu_list, menu)
-        return true
+        return false
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val deleteAllItem = menu.findItem(R.id.action_delete_all)
         val hasItems = recordingsAdapter.itemCount > 0
         deleteAllItem.setEnabled(hasItems)
-        return true
+        return false
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
         R.id.action_delete_all -> {
             promptDeleteAllRecordings()
-            true
+            false
         }
 
         else -> false
