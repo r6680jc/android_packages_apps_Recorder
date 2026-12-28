@@ -43,6 +43,7 @@
         android:clipToPadding="false"
         android:contentDescription="@string/main_sound_action"
         android:src="@drawable/ic_mic"
+        app:backgroundTint="?attr/colorOnPrimaryContainer"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
