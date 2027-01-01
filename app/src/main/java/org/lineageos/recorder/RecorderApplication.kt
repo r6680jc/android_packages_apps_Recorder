@@ -25,14 +25,14 @@ class RecorderApplication : Application() {
             override fun onActivityPostCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (activity.window.isFloating) return
                 val content = activity.findViewById<View>(android.R.id.content) ?: return
-                ViewCompat.setOnApplyWindowInsetsListener(content) { v, windowInsets ->
+                ViewCompat.setOnApplyWindowInsetsListener(content) { view, windowInsets ->
                     val insets = windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
                     )
-                    v.updatePadding(
+                    view.updatePadding(
                         left = insets.left,
                         right = insets.right,
-                        bottom = if (activity is RecorderActivity) insets.bottom else v.paddingBottom,
+                        bottom = if (activity is RecorderActivity) insets.bottom else view.paddingBottom,
                     )
                     windowInsets
                 }
