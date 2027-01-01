@@ -178,10 +178,10 @@ class ListActivity : AppCompatActivity() {
         listRecyclerView.layoutManager = LinearLayoutManager(this)
         listRecyclerView.adapter = recordingsAdapter
 
-        ViewCompat.setOnApplyWindowInsetsListener(listRecyclerView) { listActivityView, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(listRecyclerView) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 
-            listActivityView.updatePadding(
+            view.updatePadding(
                 bottom = insets.bottom,
             )
 
