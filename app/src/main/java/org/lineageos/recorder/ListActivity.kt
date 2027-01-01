@@ -15,6 +15,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -104,6 +105,12 @@ class ListActivity : AppCompatActivity() {
 
     private var actionMode: ActionMode? = null
 
+    private val selectionBackPressedCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            selectionTracker?.clearSelection()
+        }
+    }
+
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
             menuInflater.inflate(
@@ -162,6 +169,8 @@ class ListActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        onBackPressedDispatcher.addCallback(this, selectionBackPressedCallback)
 
         setContentView(R.layout.activity_list)
 
@@ -300,6 +309,7 @@ class ListActivity : AppCompatActivity() {
 
     private fun updateSelection() {
         val hasSelection = selectionTracker?.hasSelection() == true
+        selectionBackPressedCallback.isEnabled = hasSelection
         model.inSelectionMode.value = hasSelection
 
         if (hasSelection) {
@@ -322,8 +332,9 @@ class ListActivity : AppCompatActivity() {
     }
 
     private fun endSelectionMode() {
-        actionMode?.finish()
+        val mode = actionMode
         actionMode = null
+        mode?.finish()
     }
 
     override fun onSupportActionModeFinished(mode: ActionMode) {
