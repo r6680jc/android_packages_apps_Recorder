@@ -7,7 +7,6 @@ package org.lineageos.recorder
 
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -19,6 +18,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -200,12 +200,17 @@ class ListActivity : AppCompatActivity() {
             recordingsAdapter.selectionTracker = it
             it.addObserver(selectionTrackerObserver)
         }
+        selectionTracker?.onRestoreInstanceState(savedInstanceState)
 
         model.inSelectionMode.observe(this, inSelectionModeObserver)
 
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.recordings.collectLatest {
+                    recordingsAdapter.submitList(it) {
+                        updateSelection()
+                    }
+
                     recordingsAdapter.submitList(it)
 
                     listLoadingProgressBar.isVisible = false
@@ -218,6 +223,11 @@ class ListActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        selectionTracker?.onSaveInstanceState(outState)
     }
 
     fun onPlay(recording: Recording) {
@@ -292,18 +302,23 @@ class ListActivity : AppCompatActivity() {
     }
 
     private fun updateSelection() {
-        model.inSelectionMode.value = selectionTracker?.hasSelection() == true
+        val hasSelection = selectionTracker?.hasSelection() == true
+        model.inSelectionMode.value = hasSelection
 
-        selectionTracker?.selection?.count()?.takeIf { it > 0 }?.let {
-            startSelectionMode().apply {
-                title = resources.getQuantityString(
-                    R.plurals.recording_selection_count, it, it
-                )
+        if (hasSelection) {
+            selectionTracker?.selection?.count()?.takeIf { it > 0 }?.let {
+                startSelectionMode()?.apply {
+                    title = resources.getQuantityString(
+                        R.plurals.recording_selection_count, it, it
+                    )
+                }
             }
+        } else {
+            endSelectionMode()
         }
     }
 
-    private fun startSelectionMode() = actionMode ?: toolbar.startActionMode(
+    private fun startSelectionMode() = actionMode ?: startSupportActionMode(
         actionModeCallback
     ).also {
         actionMode = it
@@ -314,8 +329,8 @@ class ListActivity : AppCompatActivity() {
         actionMode = null
     }
 
-    override fun onActionModeFinished(mode: ActionMode) {
-        super.onActionModeFinished(mode)
+    override fun onSupportActionModeFinished(mode: ActionMode) {
+        super.onSupportActionModeFinished(mode)
         endSelectionMode()
     }
 
