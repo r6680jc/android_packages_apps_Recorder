@@ -50,7 +50,6 @@ class ListActivity : AppCompatActivity() {
     private val model: RecordingsViewModel by viewModels()
 
     // Views
-    private val contentView by lazy { findViewById<View>(android.R.id.content) }
     private val listEmptyTextView by lazy { findViewById<TextView>(R.id.listEmptyTextView) }
     private val listLoadingProgressBar by lazy { findViewById<ProgressBar>(R.id.listLoadingProgressBar) }
     private val listRecyclerView by lazy { findViewById<RecyclerView>(R.id.listRecyclerView) }
@@ -210,8 +209,6 @@ class ListActivity : AppCompatActivity() {
                     recordingsAdapter.submitList(it) {
                         updateSelection()
                     }
-
-                    recordingsAdapter.submitList(it)
 
                     listLoadingProgressBar.isVisible = false
 
