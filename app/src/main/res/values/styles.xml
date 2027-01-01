@@ -17,7 +17,7 @@
     </style>
 
     <style name="AppTheme.ActionMode" parent="Widget.Material3.ActionMode">
-        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingEnd">8dp</item>
     </style>
 
     <style name="AppTheme.DialogActivity">
